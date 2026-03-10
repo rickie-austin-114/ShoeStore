@@ -1,0 +1,25 @@
+{
+  "Files": [
+    {
+      "Id": "/Users/rickie/Documents/claude/ShoeStore/wwwroot/index.html",
+      "PackagePath": "staticwebassets/index.html"
+    },
+    {
+      "Id": "obj/Debug/net8.0/staticwebassets/msbuild.ShoeStore.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj/Debug/net8.0/staticwebassets/msbuild.build.ShoeStore.props",
+      "PackagePath": "build\\ShoeStore.props"
+    },
+    {
+      "Id": "obj/Debug/net8.0/staticwebassets/msbuild.buildMultiTargeting.ShoeStore.props",
+      "PackagePath": "buildMultiTargeting\\ShoeStore.props"
+    },
+    {
+      "Id": "obj/Debug/net8.0/staticwebassets/msbuild.buildTransitive.ShoeStore.props",
+      "PackagePath": "buildTransitive\\ShoeStore.props"
+    }
+  ],
+  "ElementsToRemove": []
+}

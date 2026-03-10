@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shoe Store</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f5f5;
+      color: #222;
+    }
+
+    header {
+      background: #111;
+      color: #fff;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { font-size: 1.5rem; letter-spacing: 2px; }
+    #cart-btn {
+      background: #e63946;
+      color: #fff;
+      border: none;
+      padding: .5rem 1.2rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    nav {
+      background: #fff;
+      border-bottom: 1px solid #ddd;
+      padding: .6rem 2rem;
+      display: flex;
+      gap: .5rem;
+      flex-wrap: wrap;
+    }
+    nav button {
+      background: #f0f0f0;
+      border: none;
+      padding: .4rem .9rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: .9rem;
+    }
+    nav button.active { background: #111; color: #fff; }
+
+    .filters {
+      padding: .8rem 2rem;
+      background: #fff;
+      border-bottom: 1px solid #ddd;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .filters input, .filters select {
+      padding: .4rem .7rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: .9rem;
+    }
+    .filters label { font-size: .85rem; color: #555; }
+
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.2rem;
+      padding: 1.5rem 2rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-img {
+      height: 160px;
+      background: #e9e9e9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+    }
+    .card-body { padding: .9rem; flex: 1; display: flex; flex-direction: column; gap: .4rem; }
+    .card-name { font-weight: 600; font-size: 1rem; }
+    .card-brand { font-size: .8rem; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+    .card-price { font-size: 1.1rem; color: #e63946; font-weight: 700; margin-top: auto; }
+    .card-stock { font-size: .8rem; color: #555; }
+
+    .card-actions { padding: .8rem; border-top: 1px solid #f0f0f0; display: flex; gap: .5rem; }
+    .card-actions select {
+      flex: 1;
+      padding: .35rem .5rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: .85rem;
+    }
+    .card-actions button {
+      background: #111;
+      color: #fff;
+      border: none;
+      padding: .35rem .8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: .85rem;
+    }
+    .card-actions button:hover { background: #333; }
+
+    /* Cart sidebar */
+    #cart-sidebar {
+      position: fixed;
+      top: 0; right: -400px;
+      width: 380px;
+      height: 100%;
+      background: #fff;
+      box-shadow: -3px 0 12px rgba(0,0,0,.15);
+      transition: right .3s ease;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+    }
+    #cart-sidebar.open { right: 0; }
+    #cart-header {
+      padding: 1rem 1.2rem;
+      background: #111;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #cart-close { background: none; border: none; color: #fff; font-size: 1.4rem; cursor: pointer; }
+    #cart-items { flex: 1; overflow-y: auto; padding: .8rem; }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: .6rem 0;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: .9rem;
+    }
+    .cart-item-info { flex: 1; }
+    .cart-item-name { font-weight: 600; }
+    .cart-item-meta { color: #888; font-size: .8rem; }
+    .cart-item-price { font-weight: 700; color: #e63946; margin: 0 .8rem; }
+    .cart-item-remove { background: none; border: none; color: #aaa; cursor: pointer; font-size: 1.1rem; }
+    .cart-item-remove:hover { color: #e63946; }
+    #cart-footer { padding: 1rem 1.2rem; border-top: 1px solid #eee; }
+    #cart-total { font-size: 1.1rem; font-weight: 700; margin-bottom: .8rem; }
+    #checkout-btn {
+      width: 100%;
+      background: #e63946;
+      color: #fff;
+      border: none;
+      padding: .75rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    #checkout-btn:hover { background: #c1121f; }
+
+    /* Modal */
+    #modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.5);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    #modal-overlay.open { display: flex; }
+    #modal {
+      background: #fff;
+      border-radius: 12px;
+      padding: 2rem;
+      width: 420px;
+      max-width: 95vw;
+    }
+    #modal h2 { margin-bottom: 1rem; }
+    #modal label { display: block; font-size: .85rem; color: #555; margin-bottom: .2rem; }
+    #modal input {
+      width: 100%;
+      padding: .5rem .7rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: .95rem;
+      margin-bottom: .8rem;
+    }
+    #modal-actions { display: flex; gap: .8rem; margin-top: .5rem; }
+    #modal-actions button {
+      flex: 1;
+      padding: .65rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: .95rem;
+    }
+    #modal-cancel { background: #f0f0f0; }
+    #modal-submit { background: #111; color: #fff; }
+
+    #toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #111;
+      color: #fff;
+      padding: .7rem 1.5rem;
+      border-radius: 8px;
+      font-size: .9rem;
+      transition: transform .3s ease;
+      z-index: 300;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    .empty { text-align: center; padding: 4rem; color: #aaa; font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>👟 SHOE STORE</h1>
+  <button id="cart-btn">🛒 Cart (<span id="cart-count">0</span>)</button>
+</header>
+
+<nav id="cat-nav">
+  <button class="active" data-id="">All</button>
+</nav>
+
+<div class="filters">
+  <div>
+    <label>Max Price</label>
+    <input type="number" id="filter-price" placeholder="e.g. 100" min="0" />
+  </div>
+  <div>
+    <label>Brand</label>
+    <input type="text" id="filter-brand" placeholder="e.g. SwiftFoot" />
+  </div>
+  <div>
+    <label>Size</label>
+    <select id="filter-size">
+      <option value="">Any size</option>
+      <option>5</option><option>6</option><option>7</option><option>7.5</option>
+      <option>8</option><option>8.5</option><option>9</option><option>9.5</option>
+      <option>10</option><option>10.5</option><option>11</option><option>11.5</option>
+      <option>12</option><option>13</option>
+    </select>
+  </div>
+</div>
+
+<div id="grid"></div>
+
+<!-- Cart Sidebar -->
+<div id="cart-sidebar">
+  <div id="cart-header">
+    <span>Your Cart</span>
+    <button id="cart-close">✕</button>
+  </div>
+  <div id="cart-items"><p class="empty">Your cart is empty.</p></div>
+  <div id="cart-footer">
+    <div id="cart-total">Total: $0.00</div>
+    <button id="checkout-btn">Checkout</button>
+  </div>
+</div>
+
+<!-- Checkout Modal -->
+<div id="modal-overlay">
+  <div id="modal">
+    <h2>Place Order</h2>
+    <label>Full Name</label>
+    <input id="m-name" type="text" placeholder="Jane Doe" />
+    <label>Email</label>
+    <input id="m-email" type="email" placeholder="jane@example.com" />
+    <label>Shipping Address</label>
+    <input id="m-address" type="text" placeholder="123 Main St, City, State" />
+    <div id="modal-actions">
+      <button id="modal-cancel">Cancel</button>
+      <button id="modal-submit">Place Order</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API = 'http://localhost:5002/api';
+let cart = [];   // { shoe, size, qty }
+let shoes = [];
+
+// ── Utils ────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const emoji = cat => ({ Running:'🏃', Casual:'👟', Basketball:'🏀', Hiking:'🥾' }[cat] ?? '👟');
+
+function toast(msg, ms = 2500) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), ms);
+}
+
+// ── Categories ───────────────────────────────────────────────────────
+async function loadCategories() {
+  const cats = await fetch(`${API}/categories`).then(r => r.json());
+  const nav = $('cat-nav');
+  cats.forEach(c => {
+    const btn = document.createElement('button');
+    btn.textContent = c.name;
+    btn.dataset.id = c.id;
+    btn.onclick = () => { setActiveCategory(btn); loadShoes(); };
+    nav.appendChild(btn);
+  });
+}
+
+function setActiveCategory(btn) {
+  document.querySelectorAll('#cat-nav button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function activeCategory() {
+  return document.querySelector('#cat-nav button.active')?.dataset.id ?? '';
+}
+
+// ── Shoes ────────────────────────────────────────────────────────────
+async function loadShoes() {
+  const params = new URLSearchParams();
+  const catId = activeCategory();
+  const price  = $('filter-price').value;
+  const brand  = $('filter-brand').value.trim();
+  const size   = $('filter-size').value;
+
+  if (catId)  params.set('categoryId', catId);
+  if (price)  params.set('maxPrice', price);
+  if (brand)  params.set('brand', brand);
+  if (size)   params.set('size', size);
+
+  const res = await fetch(`${API}/shoes?${params}`);
+  shoes = await res.json();
+  renderGrid();
+}
+
+function renderGrid() {
+  const grid = $('grid');
+  if (!shoes.length) { grid.innerHTML = '<p class="empty">No shoes found.</p>'; return; }
+
+  grid.innerHTML = shoes.map(s => {
+    const catName = s.category?.name ?? '';
+    const sizesHtml = (s.sizes ?? [])
+      .filter(sz => sz.quantity > 0)
+      .map(sz => `<option value="${sz.size}">${sz.size}</option>`)
+      .join('');
+
+    return `
+      <div class="card">
+        <div class="card-img">${emoji(catName)}</div>
+        <div class="card-body">
+          <div class="card-brand">${s.brand}</div>
+          <div class="card-name">${s.name}</div>
+          <div class="card-stock">${s.stock > 0 ? `${s.stock} in stock` : '<span style="color:#e63946">Out of stock</span>'}</div>
+          <div class="card-price">$${s.price.toFixed(2)}</div>
+        </div>
+        <div class="card-actions">
+          <select id="size-${s.id}">${sizesHtml || '<option disabled>No sizes</option>'}</select>
+          <button onclick="addToCart(${s.id})" ${s.stock === 0 ? 'disabled' : ''}>Add</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── Cart ─────────────────────────────────────────────────────────────
+function addToCart(shoeId) {
+  const shoe = shoes.find(s => s.id === shoeId);
+  const size = parseFloat($(`size-${shoeId}`).value);
+  if (!size) { toast('Please select a size.'); return; }
+
+  const existing = cart.find(i => i.shoe.id === shoeId && i.size === size);
+  if (existing) { existing.qty++; }
+  else          { cart.push({ shoe, size, qty: 1 }); }
+
+  renderCart();
+  toast(`Added ${shoe.name} (size ${size}) to cart`);
+}
+
+function removeFromCart(idx) {
+  cart.splice(idx, 1);
+  renderCart();
+}
+
+function renderCart() {
+  $('cart-count').textContent = cart.reduce((s, i) => s + i.qty, 0);
+  const container = $('cart-items');
+
+  if (!cart.length) {
+    container.innerHTML = '<p class="empty">Your cart is empty.</p>';
+    $('cart-total').textContent = 'Total: $0.00';
+    return;
+  }
+
+  const total = cart.reduce((s, i) => s + i.shoe.price * i.qty, 0);
+  container.innerHTML = cart.map((item, idx) => `
+    <div class="cart-item">
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.shoe.name}</div>
+        <div class="cart-item-meta">Size ${item.size} × ${item.qty}</div>
+      </div>
+      <div class="cart-item-price">$${(item.shoe.price * item.qty).toFixed(2)}</div>
+      <button class="cart-item-remove" onclick="removeFromCart(${idx})">✕</button>
+    </div>`).join('');
+  $('cart-total').textContent = `Total: $${total.toFixed(2)}`;
+}
+
+// ── Checkout ─────────────────────────────────────────────────────────
+async function placeOrder() {
+  const name    = $('m-name').value.trim();
+  const email   = $('m-email').value.trim();
+  const address = $('m-address').value.trim();
+
+  if (!name || !email || !address) { toast('Please fill in all fields.'); return; }
+  if (!cart.length) { toast('Cart is empty.'); return; }
+
+  const body = {
+    customerName: name,
+    customerEmail: email,
+    shippingAddress: address,
+    lines: cart.map(i => ({ shoeId: i.shoe.id, size: i.size, quantity: i.qty }))
+  };
+
+  const res = await fetch(`${API}/orders`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+
+  if (res.ok) {
+    const order = await res.json();
+    cart = [];
+    renderCart();
+    closeModal();
+    $('cart-sidebar').classList.remove('open');
+    toast(`Order #${order.id} placed! Total: $${order.total?.toFixed(2) ?? '—'}`, 4000);
+    loadShoes(); // refresh stock
+  } else {
+    const err = await res.text();
+    toast(`Error: ${err}`);
+  }
+}
+
+// ── Event wiring ─────────────────────────────────────────────────────
+$('cart-btn').onclick    = () => $('cart-sidebar').classList.add('open');
+$('cart-close').onclick  = () => $('cart-sidebar').classList.remove('open');
+$('checkout-btn').onclick = () => {
+  if (!cart.length) { toast('Your cart is empty.'); return; }
+  $('modal-overlay').classList.add('open');
+};
+$('modal-cancel').onclick = closeModal;
+$('modal-submit').onclick = placeOrder;
+
+function closeModal() { $('modal-overlay').classList.remove('open'); }
+
+['filter-price', 'filter-brand', 'filter-size'].forEach(id => {
+  $(id).addEventListener('input', loadShoes);
+});
+
+document.querySelector('#cat-nav button').onclick = function() {
+  setActiveCategory(this);
+  loadShoes();
+};
+
+// ── Boot ─────────────────────────────────────────────────────────────
+(async () => {
+  await loadCategories();
+  await loadShoes();
+})();
+</script>
+</body>
+</html>

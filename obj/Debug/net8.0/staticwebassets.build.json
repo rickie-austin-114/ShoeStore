@@ -1,0 +1,39 @@
+{
+  "Version": 1,
+  "Hash": "RJ7fAbmXQxfL867iN4UTMXDflMZq8C05LVQym6h8quY=",
+  "Source": "ShoeStore",
+  "BasePath": "_content/ShoeStore",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [
+    {
+      "Name": "ShoeStore/wwwroot",
+      "Source": "ShoeStore",
+      "ContentRoot": "/Users/rickie/Documents/claude/ShoeStore/wwwroot/",
+      "BasePath": "_content/ShoeStore",
+      "Pattern": "**"
+    }
+  ],
+  "Assets": [
+    {
+      "Identity": "/Users/rickie/Documents/claude/ShoeStore/wwwroot/index.html",
+      "SourceId": "ShoeStore",
+      "SourceType": "Discovered",
+      "ContentRoot": "/Users/rickie/Documents/claude/ShoeStore/wwwroot/",
+      "BasePath": "_content/ShoeStore",
+      "RelativePath": "index.html",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot/index.html"
+    }
+  ]
+}
